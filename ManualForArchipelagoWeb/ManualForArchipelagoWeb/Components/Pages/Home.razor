@@ -1,5 +1,7 @@
 ﻿@page "/"
 @inject ArchipelagoService Archipelago
+@inject IJSRuntime JS
+@using System.Text.Json
 
 <PageTitle>Home</PageTitle>
 
@@ -24,6 +26,7 @@ Slot Name:
 Password
 <input type="password" placeholder="(optional)" @bind="Password">
 <br />
+<br />
 <button @onclick="Connect">
     @(IsConnecting ? "Connecting..." : "Connect")
 </button>
@@ -38,6 +41,40 @@ Password
     private string Password = "";
     private string Status = "Disconnected";
     private bool IsConnecting = false;
+    private const string StorageKey = "connectionInfo";
+
+    private record SavedConnection(string Game, string Address, int Port, string SlotName);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (string.IsNullOrEmpty(json)) return;
+
+            var saved = JsonSerializer.Deserialize<SavedConnection>(json);
+            if (saved is null) return;
+
+            Game = saved.Game;
+            Address = saved.Address;
+            Port = saved.Port;
+            SlotName = saved.SlotName;
+            StateHasChanged();
+        }
+        catch { /* Nothing ever happens. */ }
+    }
+
+    private async Task SaveConnectionInfo()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(new SavedConnection(Game, Address, Port, SlotName));
+            await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+        }
+        catch { /* Nothing ever happens. */ }
+    }
 
     private async Task Connect() {
         Console.WriteLine("Connection Called");
@@ -55,6 +92,7 @@ Password
                 Password,
                 Game);
 
+            await SaveConnectionInfo();
             Status = "Connected Succesfully";
         }
         catch (Exception ex) 

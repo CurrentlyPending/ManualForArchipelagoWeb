@@ -1,6 +1,7 @@
 ﻿using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
+using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
 using System.Collections.ObjectModel;
 
@@ -34,6 +35,11 @@ public class ArchipelagoService
         name != "Everywhere" && name != "Everything"
         && !(name.StartsWith("has_") && name.EndsWith("_value"));
 
+    private readonly List<string> _terminalLines = new();
+    private readonly object _terminalLock = new();
+    private const int MaxTerminalLines = 500;
+    public event Action? OnTerminalUpdated;
+
     public async Task<bool> ConnectAsync(
         string address,
         int port,
@@ -48,7 +54,10 @@ public class ArchipelagoService
                 port
             );
 
+            lock (_terminalLock) _terminalLines.Clear();
+
             _session.Items.ItemReceived += HandleItemReceived;
+            _session.MessageLog.OnMessageReceived += HandleMessageReceived;
 
             var result = await Task.Run(() =>
                 _session.TryConnectAndLogin(
@@ -172,5 +181,27 @@ public class ArchipelagoService
             if (IsRealCategory(category))
                 ItemCategories[category] = new HashSet<string>(names);
         }
+    }
+
+    public IReadOnlyList<string> GetTerminalLines()
+    {
+        lock (_terminalLock) return _terminalLines.ToList();
+    }
+
+    private void HandleMessageReceived(LogMessage message)
+    {
+        lock (_terminalLock)
+        {
+            _terminalLines.Add(message.ToString());
+            if (_terminalLines.Count > MaxTerminalLines)
+                _terminalLines.RemoveAt(0);
+        }
+        OnTerminalUpdated?.Invoke();
+    }
+
+    public void SendMessage(string text)
+    {
+        if (_session is null || string.IsNullOrWhiteSpace(text)) return;
+        _session.Say(text.Trim());
     }
 }

@@ -1,0 +1,24 @@
+﻿.terminal-log {
+    display: flex;
+    flex-direction: column-reverse;
+    height: 60vh;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border: 1px solid #888;
+    font-family: monospace;
+    white-space: pre-wrap; /* keep spacing, wrap long lines */
+    overflow-wrap: anywhere;
+}
+
+.terminal-input {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.terminal-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem;
+    font-size: 1rem; /* avoids iOS zoom-on-focus */
+}

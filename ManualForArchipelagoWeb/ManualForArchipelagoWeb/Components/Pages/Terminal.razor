@@ -1,0 +1,43 @@
+﻿@page "/terminal"
+@implements IDisposable
+@inject ArchipelagoService Archipelago
+
+<PageTitle>Terminal</PageTitle>
+
+@if (!Archipelago.IsConnected)
+{
+    <p>Not connected. Go to the Connect tab to connect.</p>
+}
+else
+{
+    <div class="terminal-log">
+        @foreach (var line in Archipelago.GetTerminalLines().Reverse())
+        {
+            <div>@line</div>
+        }
+    </div>
+
+    <form class="terminal-input" @onsubmit="Send">
+        <input @bind="Input" @bind:event="oninput"
+               placeholder="Chat, or a command like !hint" autocomplete="off" />
+        <button type="submit">Send</button>
+    </form>
+}
+
+@code {
+    private string Input = "";
+
+    protected override void OnInitialized()
+        => Archipelago.OnTerminalUpdated += HandleTerminalUpdated;
+
+    private void HandleTerminalUpdated() => InvokeAsync(StateHasChanged);
+
+    private void Send()
+    {
+        Archipelago.SendMessage(Input);
+        Input = "";
+    }
+
+    public void Dispose()
+        => Archipelago.OnTerminalUpdated -= HandleTerminalUpdated;
+}
