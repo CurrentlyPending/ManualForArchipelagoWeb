@@ -1,5 +1,7 @@
 ﻿@page "/locations"
 @inject ArchipelagoService Archipelago
+@implements IDisposable
+
 <PageTitle>Locations</PageTitle>
 
 <details>
@@ -32,9 +34,9 @@
         InvokeAsync(StateHasChanged);
     }
 
-    private void CheckLocation(long id)
+    private async Task CheckLocation(long id)
     {
-        Archipelago.CheckLocations(new long[] { id });
+        await Archipelago.CheckLocations(new long[] { id });
     }
 
     public void Dispose()

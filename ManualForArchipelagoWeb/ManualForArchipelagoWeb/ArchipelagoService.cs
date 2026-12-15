@@ -21,7 +21,7 @@ public class ArchipelagoService
     ?? (IReadOnlyList<ItemInfo>)Array.Empty<ItemInfo>();
 
     public IReadOnlyCollection<long> AllLocations;
-    public long[] AllLocationsChecked;
+    public HashSet<long> AllLocationsChecked { get; private set; } = new();
     public Dictionary<long, string> LocationIdToName = new Dictionary<long, string?>();
 
     public event Action? OnItemsUpdated;
@@ -67,8 +67,8 @@ public class ArchipelagoService
             ItemsInitialized = false;
 
             AllLocations = _session?.Locations.AllLocations;
-            
-            AllLocationsChecked = _session?.Locations.AllLocationsChecked.ToArray();
+
+            AllLocationsChecked = new HashSet<long>(_session.Locations.AllLocationsChecked);
 
 
             foreach (long loc in AllLocations)
@@ -76,6 +76,12 @@ public class ArchipelagoService
                 LocationIdToName[loc] = _session?.Locations.GetLocationNameFromId(loc, game);
                 Console.WriteLine(LocationIdToName[loc]);
             }
+
+            _session.Locations.CheckedLocationsUpdated += newChecked =>
+            {
+                foreach (var l in newChecked) AllLocationsChecked.Add(l);
+                OnLocationsUpdated?.Invoke();
+            };
 
             OnConnected?.Invoke();
 
@@ -117,7 +123,7 @@ public class ArchipelagoService
             foreach (long loc in ids)
             {
                 Console.WriteLine($"Checked {LocationIdToName[loc]}\n");
-                AllLocationsChecked.Append(loc);
+                AllLocationsChecked.Add(loc);
             }
             OnLocationsUpdated?.Invoke();
         } catch (Exception ex)
