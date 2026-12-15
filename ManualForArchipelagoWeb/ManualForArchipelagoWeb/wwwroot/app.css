@@ -58,3 +58,32 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+details {
+    margin-bottom: 0.5rem;
+}
+
+summary {
+    padding: 0.75rem 0; 
+    cursor: pointer;
+    font-weight: bold;
+}
+
+details button {
+    display: block;
+    width: 100%;
+    margin: 0.25rem 0;
+    padding: 0.75rem;
+    font-size: 1rem;
+    text-align: left;
+}
+
+
+@media (min-width: 640px) {
+    details button {
+        display: inline-block;
+        width: auto;
+        margin-right: 0.25rem;
+    }
+}

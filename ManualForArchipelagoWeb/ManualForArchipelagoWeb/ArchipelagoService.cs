@@ -27,6 +27,12 @@ public class ArchipelagoService
     public event Action? OnItemsUpdated;
     public event Action? OnLocationsUpdated;
 
+    public Dictionary<string, List<long>> LocationsByCategory { get; } = new();
+    public Dictionary<string, HashSet<string>> ItemCategories { get; } = new();
+
+    private static bool IsRealCategory(string name) =>
+        name != "Everywhere" && name != "Everything"
+        && !(name.StartsWith("has_") && name.EndsWith("_value"));
 
     public async Task<bool> ConnectAsync(
         string address,
@@ -83,6 +89,8 @@ public class ArchipelagoService
                 OnLocationsUpdated?.Invoke();
             };
 
+            await LoadCategoriesAsync(game);
+
             OnConnected?.Invoke();
 
             return true;
@@ -129,6 +137,40 @@ public class ArchipelagoService
         } catch (Exception ex)
         {
             Console.WriteLine($"Unsuccessful: {ex}");
+        }
+    }
+
+    private async Task LoadCategoriesAsync(string game)
+    {
+        LocationsByCategory.Clear();
+        ItemCategories.Clear();
+
+        var nameToId = LocationIdToName.ToDictionary(kv => kv.Value, kv => kv.Key);
+
+        var locGroups = await _session!.DataStorage.GetLocationNameGroupsAsync(game)
+                        ?? new Dictionary<string, string[]>();
+        var itemGroups = await _session.DataStorage.GetItemNameGroupsAsync(game)
+                         ?? new Dictionary<string, string[]>();
+
+        var categorized = new HashSet<long>();
+        foreach (var (category, names) in locGroups)
+        {
+            if (!IsRealCategory(category)) continue;
+
+            var ids = names.Where(nameToId.ContainsKey).Select(n => nameToId[n]).ToList();
+            if (ids.Count == 0) continue;
+
+            LocationsByCategory[category] = ids;
+            categorized.UnionWith(ids);
+        }
+
+        var rest = AllLocations.Where(id => !categorized.Contains(id)).ToList();
+        if (rest.Count > 0) LocationsByCategory["(No Category)"] = rest;
+
+        foreach (var (category, names) in itemGroups)
+        {
+            if (IsRealCategory(category))
+                ItemCategories[category] = new HashSet<string>(names);
         }
     }
 }

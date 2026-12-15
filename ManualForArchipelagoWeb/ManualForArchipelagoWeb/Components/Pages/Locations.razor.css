@@ -1,11 +1,6 @@
 ﻿body {
 }
 
-button {
-    padding: 0.5rem
-    
-}
-
 button:disabled {
     text-decoration: line-through;
     opacity: 0.5;

@@ -4,21 +4,29 @@
 
 <PageTitle>Locations</PageTitle>
 
-<details>
-    <summary>Category 1</summary>
-    
-    @foreach (long loc in Archipelago.AllLocations)
+
+@if (!Archipelago.IsConnected)
+{
+    <p>Not connected. Go to the Home tab to connect.</p>
+}
+else
+{
+    @foreach (var (category, ids) in Archipelago.LocationsByCategory)
     {
-        <button
-            @onclick="() => CheckLocation(loc)"
-            disabled="@Archipelago.AllLocationsChecked.Contains(loc)">
+        <details @key="category">
+            <summary>@category (@ids.Count(id => !Archipelago.AllLocationsChecked.Contains(id))/@ids.Count)</summary>
 
-            @Archipelago.LocationIdToName[loc]
-
-        </button>
+            @foreach (long loc in ids)
+            {
+                <button @onclick="() => CheckLocation(loc)"
+                    disabled="@Archipelago.AllLocationsChecked.Contains(loc)">
+                    @Archipelago.LocationIdToName[loc]
+                </button>
+            }
+        </details>
     }
+}
 
-</details>
 
 
 

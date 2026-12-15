@@ -8,12 +8,42 @@
 {
     <p>Not Connected. Go to Connection tab to connect to Archipelago.</p>
 } else {
-    @foreach (ItemInfo item in Archipelago.ReceivedItems)
+    
+    @foreach (var (category, names) in Archipelago.ItemCategories)
     {
-        <p>
-            @item.ItemName
-        </p>
+        var received = Archipelago.ReceivedItems
+            .Where(i => names.Contains(i.ItemName))
+            .GroupBy(i => i.ItemName)
+            .ToList();
+
+        if (received.Count == 0) continue;
+
+        <details @key="category">
+            <summary>@category (@received.Sum(g => g.Count()))</summary>
+            @foreach (var item in received)
+            {
+                <p>@item.Key × @item.Count()</p>
+            }
+        </details>
     }
+    
+    var uncategorized = Archipelago.ReceivedItems
+            .Where(i => !Archipelago.ItemCategories.Values.Any(names => names.Contains(i.ItemName)))
+            .GroupBy(i => i.ItemName)
+            .ToList();
+    
+
+    @if (uncategorized.Count > 0)
+    {
+        <details>
+            <summary>(No Category) (@uncategorized.Sum(g => g.Count()))</summary>
+            @foreach (var item in uncategorized)
+            {
+                <h2>@item.Key × @item.Count()</h2>
+            }
+        </details>
+    }
+    
 }
 
 @code {
@@ -26,6 +56,8 @@
     {
         InvokeAsync(StateHasChanged);
     }
+
+
 
     public void Dispose()
     {
