@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ManualForArchipelagoWeb/ManualForArchipelagoWeb.Client/ManualForArchipelagoWeb.Client.csproj" />
+  <Project Path="ManualForArchipelagoWeb/ManualForArchipelagoWeb/ManualForArchipelagoWeb.csproj" />
+</Solution>

@@ -1,0 +1,72 @@
+﻿@page "/"
+@inject ArchipelagoService Archipelago
+
+<PageTitle>Home</PageTitle>
+
+<h1>Status: @Archipelago.IsConnected ? "Connected" : "Disconnected" </h1>
+
+<div>
+    <label>Game</label>
+    <input @bind="Game" placeholder="Manual_Game_Creator" />
+</div>
+
+<div>
+    <label>Server address</label>
+    <input @bind="Address" placeholder="archipelago.gg" />
+</div>
+
+Port:
+<input type="number" placeholder="38281" @bind="Port">
+<br />
+Slot Name:
+<input placeholder="Player1" @bind="SlotName">
+<br />
+Password
+<input type="password" placeholder="(optional)" @bind="Password">
+<br />
+<button @onclick="Connect">
+    @(IsConnecting ? "Connecting..." : "Connect")
+</button>
+<br />
+<button @onclick="Disconnect">Disconnect</button>
+
+@code {
+    private string Game = "";
+    private string Address = "";
+    private int Port = 38281;
+    private string SlotName = "";
+    private string Password = "";
+    private string Status = "Disconnected";
+    private bool IsConnecting = false;
+
+    private async Task Connect() {
+        Console.WriteLine("Connection Called");
+        try 
+        {
+            IsConnecting = true;
+            Status = "Connecting...";
+
+            await InvokeAsync(StateHasChanged);
+
+            await Archipelago.ConnectAsync(
+                Address,
+                Port,
+                SlotName,
+                Password,
+                Game);
+
+            Status = "Connected Succesfully";
+        }
+        catch (Exception ex) 
+        {
+            Status = $"Connection failed: {ex.Message}";
+        }
+        finally
+        {
+            IsConnecting = false;
+        }
+    }
+    private async Task Disconnect() {
+        await Archipelago.Disconnect();
+    }
+}

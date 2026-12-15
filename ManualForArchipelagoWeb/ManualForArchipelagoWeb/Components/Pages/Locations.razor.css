@@ -1,0 +1,15 @@
+﻿body {
+}
+
+button {
+    padding: 0.5rem
+    
+}
+
+button:disabled {
+    text-decoration: line-through;
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #ccc;
+    color: #666;
+}

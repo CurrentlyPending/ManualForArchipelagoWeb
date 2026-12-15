@@ -1,0 +1,34 @@
+﻿@page "/items"
+@inject ArchipelagoService Archipelago
+@using Archipelago.MultiClient.Net.Models
+
+<PageTitle>Items</PageTitle>
+
+@if (!Archipelago.IsConnected)
+{
+    <p>Not Connected. Go to Connection tab to connect to Archipelago.</p>
+} else {
+    @foreach (ItemInfo item in Archipelago.ReceivedItems)
+    {
+        <p>
+            @item.ItemName
+        </p>
+    }
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Archipelago.OnItemsUpdated += HandleItemsUpdated;
+    }
+
+    private void HandleItemsUpdated() 
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Archipelago.OnItemsUpdated -= HandleItemsUpdated;
+    }
+}

@@ -1,0 +1,44 @@
+﻿@page "/locations"
+@inject ArchipelagoService Archipelago
+<PageTitle>Locations</PageTitle>
+
+<details>
+    <summary>Category 1</summary>
+    
+    @foreach (long loc in Archipelago.AllLocations)
+    {
+        <button
+            @onclick="() => CheckLocation(loc)"
+            disabled="@Archipelago.AllLocationsChecked.Contains(loc)">
+
+            @Archipelago.LocationIdToName[loc]
+
+        </button>
+    }
+
+</details>
+
+
+
+
+@code {
+    protected override void OnInitialized()
+    {
+        Archipelago.OnLocationsUpdated += HandleLocationsUpdated;
+    }
+
+    private void HandleLocationsUpdated() 
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CheckLocation(long id)
+    {
+        Archipelago.CheckLocations(new long[] { id });
+    }
+
+    public void Dispose()
+    {
+        Archipelago.OnLocationsUpdated -= HandleLocationsUpdated;
+    }
+}
